@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String       @id @default(cuid())
+  name        String
+  email       String       @unique
+  password    String
+  role        Role         @default(USER)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  preferences Preference?
+  watchlists  Watchlist[]
+  alerts      Alert[]
+}
+
+model Preference {
+  id                 String @id @default(cuid())
+  userId             String @unique
+  theme              String @default("dark")
+  favoriteStocks     String
+  favoriteCurrencies String
+  favoriteSectors    String
+  user               User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Watchlist {
+  id        String   @id @default(cuid())
+  userId    String
+  symbol    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Alert {
+  id          String      @id @default(cuid())
+  userId      String
+  symbol      String
+  type        AlertType
+  status      AlertStatus @default(ACTIVE)
+  targetPrice Float?
+  createdAt   DateTime    @default(now())
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AlertType {
+  PRICE
+  NEWS
+}
+
+enum AlertStatus {
+  ACTIVE
+  TRIGGERED
+}
